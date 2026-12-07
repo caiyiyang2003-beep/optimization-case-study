@@ -22,13 +22,16 @@ from instance_tools import load_instance  # noqa: E402
 from greedy_nn import Solver  # noqa: E402
 from ils import ILS, NEIGHBOURHOODS, VND  # noqa: E402
 
+# the 6 valid instances, then our cleaned versions of 05, 07, 08, 09 (data/cleaned/)
 INSTANCES = ["01_toy_2pl", "02_small_easy_8pl", "03_medium_35pl", "04_district_50pl",
-             "06_micro_hubs_18ds", "10_metropolis_75pl"]
+             "06_micro_hubs_18ds", "10_metropolis_75pl", "05_suburban_52pl_clean",
+             "07_regional_58pl_clean", "08_legacy_crm_60pl_clean", "09_urban_64pl_clean"]
 CONFIGS = [(pair, strat) for pair in itertools.combinations(NEIGHBOURHOODS, 2) for strat in ("first", "best")]
 
 
 def path(name):
-    return os.path.join(HERE, "..", "data", "instances", f"instance_{name}.json")
+    folder = "cleaned" if name.endswith("_clean") else "instances"
+    return os.path.join(HERE, "..", "data", folder, f"instance_{name}.json")
 
 
 def stage_a(job):
@@ -78,7 +81,8 @@ def stability(limit, workers, seeds=(1, 2, 3, 4, 5)):
     stability test. Reports mean and best cost per instance."""
     pairs = [("two_opt", "swap"), ("relocate", "swap"), ("swap", "two_opt_star"), ("two_opt", "or_opt"),
              ("or_opt", "two_opt_star"), ("or_opt", "relocate"), ("two_opt", "relocate")]
-    names = ["03_medium_35pl", "04_district_50pl", "06_micro_hubs_18ds", "10_metropolis_75pl"]
+    names = ["03_medium_35pl", "04_district_50pl", "06_micro_hubs_18ds", "10_metropolis_75pl",
+             "05_suburban_52pl_clean", "09_urban_64pl_clean"]
     with Pool(workers) as pool:
         res = pool.map(stage_seed, [(n, p, limit, s) for n in names for p in pairs for s in seeds])
     head = ["Neighbourhoods (best improvement)"] + [f"{n} mean / best" for n in names] + ["Mean gap to best mean"]

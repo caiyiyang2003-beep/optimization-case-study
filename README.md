@@ -36,6 +36,8 @@ validator falls back to the legacy version 1 (Euclidean km × €/km). Our solut
 
 | File | Content |
 |---|---|
+| `CODE_GUIDE.md` | How the code maps to the maths model, with the toy instance worked by hand (in Chinese) |
+| `src/run_ils_all.py` | Runs the ILS on all 10 instances with several seeds, writes `solutions/ils_summary.md` |
 | `src/instance_tools.py` | Reads an instance, rejects broken data, travel times (rounded as the validator does), a simple lower bound |
 | `src/greedy_nn.py` | The solver, see "Algorithm" below |
 | `src/run_all.py` | Solves every instance, checks it with the course validator, writes the summary table |

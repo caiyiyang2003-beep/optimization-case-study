@@ -8,8 +8,8 @@ perturbation, acceptance criterion.
   Acceptance        accept if the cost is below tolerance x best cost (BestBasedThreshold)
   Stop              time limit
 
-A solution is a list of van routes [hub, [customers]]. The trucks and the assignment of trips
-to vehicles are computed from the van routes (greedy_nn.Solver) whenever a total cost is needed.
+A solution is a list of van routes [hub, [customers]]. The truck routes are computed from the van
+routes (greedy_nn.Solver) whenever a total cost is needed; every route gets its own vehicle.
 Local search works on the van cost (fast); acceptance uses the total cost (vans + trucks).
 
 Usage

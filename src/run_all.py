@@ -11,6 +11,7 @@ from evaluate_solution import evaluate_solution  # noqa: E402
 from greedy_nn import Infeasible, solve_file  # noqa: E402
 
 INSTANCES = os.path.join(HERE, "..", "data", "instances")
+CLEANED = os.path.join(HERE, "..", "data", "cleaned")      # our cleaned 05, 07, 08, 09
 OUT = os.path.join(HERE, "..", "solutions")
 
 
@@ -36,7 +37,8 @@ def run_one(path):
 def main():
     head = ["Instance", "Status", "Truck routes", "Van routes", "Cost (EUR)",
             "Lower bound (EUR)", "Validator", "Note"]
-    rows = [run_one(p) for p in sorted(glob.glob(os.path.join(INSTANCES, "*.json")))]
+    paths = sorted(glob.glob(os.path.join(INSTANCES, "*.json"))) + sorted(glob.glob(os.path.join(CLEANED, "*.json")))
+    rows = [run_one(p) for p in paths]
     table = "\n".join(["| " + " | ".join(head) + " |", "|" + "---|" * len(head)] +
                       ["| " + " | ".join(str(x) for x in r) + " |" for r in rows])
     print(table)

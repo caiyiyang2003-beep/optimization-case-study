@@ -1,178 +1,274 @@
+# Greedy solver (nearest neighbour) for the two-echelon problem.
+#
+# Steps (each step is one part of this file):
+#   1. vans:   nearest neighbour, one van route after the other
+#   2. Group 1 rules: at least 2 van routes per hub, at most ceil(t/2) per hub
+#   3. trucks: nearest neighbour from the DP to the hubs
+#   4. stock check at every hub (a van may only take goods a truck already unloaded)
+#   5. write the solution in the format of the course
+#
+# The numbers like (19) or (26) in the comments are the constraint numbers of our maths model
+# (Google Doc, tab "maths model", or math_model.md).
+#
+# Notation used everywhere:
+#   I        the instance (see instance_tools.py): I.tt(a, b) = driving time from a to b,
+#            I.open(a) / I.close(a) = time window, I.service(a) = service time, ...
+#   seq      the customers of one van route, in visiting order, e.g. ["PL_3", "PL_7"]
+#   [hub, seq]   one van route: it leaves `hub`, visits `seq`, comes back to `hub`
+#   stops    the schedule of a route: a list of (node, arrival time, departure time)
+
 import json
 import os
 import sys
-from itertools import accumulate
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from instance_tools import InstanceError, load_instance  # noqa: E402
 
 # ====================================================================== choose here
-# 01_toy_2pl, 02_small_easy_8pl, 03_medium_35pl, 04_district_50pl, 05_suburban_52pl,
-# 06_micro_hubs_18ds, 07_regional_58pl, 08_legacy_crm_60pl, 09_urban_64pl, 10_metropolis_75pl
-INSTANCE = "10_metropolis_75pl"
+# 01_toy_2pl, 02_small_easy_8pl, 03_medium_35pl, 04_district_50pl, 06_micro_hubs_18ds,
+# 10_metropolis_75pl, and our cleaned instances: 05_suburban_52pl_clean, 07_regional_58pl_clean,
+# 08_legacy_crm_60pl_clean, 09_urban_64pl_clean
+INSTANCE = "03_medium_35pl"
 
 
 class Infeasible(Exception):
+    """Raised when the instance cannot be solved (the message says why)."""
     pass
 
 
 class Solver:
     def __init__(self, inst):
         self.I = inst
-        self.group1 = len(inst.hubs) > 1          # the evaluator applies Group 1 rules then
-        # earliest time a hub can hold stock: a truck going straight there at DP opening
-        self.ready = {h: max(inst.open(inst.dp) + inst.tt(inst.dp, h), inst.open(h)) + inst.service(h)
-                      for h in inst.hubs}
+        # the evaluator only checks the Group 1 rules when there is more than one hub
+        self.group1 = len(inst.hubs) > 1
 
-    # one van route
+        # Earliest time each hub can have stock: a truck leaves the DP when it opens, drives
+        # straight to the hub and unloads. No van can leave a hub before that (33).
+        self.ready = {}
+        for h in inst.hubs:
+            arrival = inst.open(inst.dp) + inst.tt(inst.dp, h)
+            start = max(arrival, inst.open(h))            # wait if the hub is not open yet
+            self.ready[h] = start + inst.service(h)
+
+    # ================================================================== one van route
+
     def load_ok(self, seq):
-        """Capacity when leaving the hub and after every stop (pickups take space)."""
-        start = sum(self.I.demand(c) for c in seq)
-        changes = (self.I.pickup(c) - self.I.demand(c) for c in seq)
-        return max(accumulate(changes, initial=start)) <= self.I.cap_v
+        """Van capacity, with pickups (19), (22).
+        The van leaves with all its deliveries; at each customer it drops the delivery and
+        takes the pickup, so the load must stay <= capacity after every stop."""
+        I = self.I
+        load = 0
+        for c in seq:
+            load = load + I.demand(c)
+        if load > I.cap_v:
+            return False
+        for c in seq:
+            load = load - I.demand(c) + I.pickup(c)
+            if load > I.cap_v:
+                return False
+        return True
 
     def latest_departure(self, hub, seq):
-        """Latest time to leave `hub` and still reach every customer of `seq` before its window closes"""
-        I, latest, nxt = self.I, self.I.close(hub), hub
+        """Latest time the van can leave `hub` and still arrive at every customer before its
+        window closes (26) and be back at the hub before it closes (27).
+        We go backwards, from the last customer to the first."""
+        I = self.I
+        latest = I.close(hub)            # latest arrival back at the hub
+        nxt = hub                        # the node after the current customer
         for c in reversed(seq):
-            latest = min(I.close(c), latest - I.tt(c, nxt) - I.service(c))   # latest arrival at c
+            # to reach `nxt` in time, we must arrive at c at the latest at:
+            from_c = latest - I.tt(c, nxt) - I.service(c)
+            latest = min(I.close(c), from_c)
             nxt = c
-        return latest - I.tt(hub, nxt)
+        return latest - I.tt(hub, nxt)   # leave the hub this long before the first customer
 
     def simulate(self, hub, seq, dep):
-        """[(node, arrival, departure)] when leaving `hub` at `dep` and coming back, or None if
-        a window fails (arrival after tw_close; service may end later). Used for van routes
-        (hub = DS) and truck trips (hub = DP)."""
-        I, t, prev, stops = self.I, dep, hub, [(hub, dep, dep)]
+        """Drive the route: leave `hub` at time `dep`, visit `seq`, come back to `hub`.
+        Returns the stops [(node, arrival, departure), ...], or None if a time window fails.
+        Used for van routes (hub = DS) and for truck routes (hub = DP).
+          - arriving after the window closes is not allowed (26), (10)
+          - arriving early is allowed, the vehicle waits until the window opens (26)
+          - service may end after the window closes (instructor's reply)"""
+        I = self.I
+        t = dep
+        prev = hub
+        stops = [(hub, dep, dep)]
         for c in seq:
-            arrival = t + I.tt(prev, c)
+            arrival = t + I.tt(prev, c)                   # (23), (24), (7), (8)
             if arrival > I.close(c):
                 return None
-            t = max(arrival, I.open(c)) + I.service(c)
+            start = max(arrival, I.open(c))               # wait if too early
+            t = start + I.service(c)                      # time we leave c
             stops.append((c, arrival, t))
             prev = c
-        back = t + I.tt(prev, hub)
-        if back > I.close(hub):
+        back = t + I.tt(prev, hub)                        # (25), (9)
+        if back > I.close(hub):                           # (27), (6)
             return None
-        return stops + [(hub, back, back)]
+        stops.append((hub, back, back))
+        return stops
 
     def schedule(self, hub, seq):
-        """Feasible schedule of a van route, leaving as late as possible (no useless waiting),
-        but not before stock can be at the hub (self.ready)."""
-        if not seq or not self.load_ok(seq):
+        """Schedule of the van route [hub, seq], or None if the route is not feasible.
+        The van leaves as late as possible (so it never waits for nothing), but not before
+        the hub is open (27) and not before a truck can have brought stock (33)."""
+        I = self.I
+        if len(seq) == 0 or not self.load_ok(seq):
             return None
-        dep = min(self.latest_departure(hub, seq), self.I.close(hub))
-        if dep < max(self.ready[hub], self.I.open(hub)):
+        dep = min(self.latest_departure(hub, seq), I.close(hub))
+        if dep < self.ready[hub] or dep < I.open(hub):
             return None
         stops = self.simulate(hub, seq, dep)
-        if stops is None or stops[-1][1] - dep > self.I.dmax_v:
+        if stops is None:
+            return None
+        back = stops[-1][1]
+        if back - dep > I.dmax_v:                         # max van shift (28)
             return None
         return stops
 
     def route_cost(self, hub, seq):
-        return self.I.fixed_v + self.I.min_v * self.I.path_min([hub] + seq + [hub])
+        """Cost of one van route: fixed cost + driving minutes x cost per minute (objective)."""
+        minutes = self.I.path_min([hub] + seq + [hub])
+        return self.I.fixed_v + self.I.min_v * minutes
 
     def total_cost(self, routes):
-        return sum(self.route_cost(h, s) for h, s in routes)
+        """Cost of all van routes."""
+        cost = 0
+        for hub, seq in routes:
+            cost = cost + self.route_cost(hub, seq)
+        return cost
 
-    # 1. nearest neighbour
+    # ================================================================== 1. nearest neighbour (vans)
+
     def nearest_neighbor(self):
+        """Builds the van routes one after the other. Every customer ends up in exactly one
+        route (16), and every route is feasible (schedule is not None)."""
         I = self.I
-        todo = list(I.customers)
+        todo = list(I.customers)          # customers without a van yet
         routes = []
-        while todo:
-            # a new van starts at the hub-customer pair that is closest (driving time) and feasible
-            pairs = [(I.tt(h, c), h, c) for h in I.hubs for c in todo if self.schedule(h, [c])]
-            if not pairs:
+        while len(todo) > 0:
+            # A new van starts at the (hub, customer) pair with the shortest driving time.
+            # min() compares the tuples on the first value (the time) first.
+            pairs = []
+            for h in I.hubs:
+                for c in todo:
+                    if self.schedule(h, [c]) is not None:
+                        pairs.append((I.tt(h, c), h, c))
+            if len(pairs) == 0:
                 raise Infeasible(f"customers {todo} cannot be served even by a dedicated van")
             _, hub, c = min(pairs)
             seq = [c]
             todo.remove(c)
-            # it keeps going to the nearest customer that still fits in the route
+
+            # Then it keeps driving to the closest customer that still fits in the route.
             while True:
-                nxt = [(I.tt(seq[-1], c), c) for c in todo if self.schedule(hub, seq + [c])]
-                if not nxt:
-                    break
-                c = min(nxt)[1]
+                candidates = []
+                for c in todo:
+                    if self.schedule(hub, seq + [c]) is not None:
+                        candidates.append((I.tt(seq[-1], c), c))
+                if len(candidates) == 0:
+                    break                 # nothing fits any more: this van goes back
+                _, c = min(candidates)
                 seq.append(c)
                 todo.remove(c)
             routes.append([hub, seq])
         return routes
 
-    # 2. Group 1 rules
+    # ================================================================== 2. Group 1 rules
+
+    def count_per_hub(self, routes):
+        """Number of van routes leaving each hub, e.g. {"DS_1": 5, "DS_2": 3, "DS_3": 4}."""
+        count = {}
+        for g in self.I.hubs:
+            count[g] = 0
+        for h, seq in routes:
+            count[h] = count[h] + 1
+        return count
+
     def group1_ok(self, routes):
-        """At least 2 van routes per hub, at most ceil(t/2) of the t van routes (model 36-37)."""
+        """At least 2 van routes per hub (36) and at most ceil(t/2) of the t van routes (37).
+        2k <= t + 1 is the same as k <= ceil(t/2)."""
         if not self.group1:
             return True
-        n = [sum(h == g for h, _ in routes) for g in self.I.hubs]
-        return all(k >= 2 and 2 * k <= len(routes) + 1 for k in n)
+        t = len(routes)
+        for k in self.count_per_hub(routes).values():
+            if k < 2 or 2 * k > t + 1:
+                return False
+        return True
 
-    def violation(self, routes):
-        # a missing van counts double, so opening a van at a short hub is always progress
-        n = [sum(h == g for h, _ in routes) for g in self.I.hubs]
-        return sum(2 * max(0, 2 - k) + max(0, 2 * k - len(routes) - 1) for k in n)
+    @staticmethod
+    def violation(count, t):
+        """How far we are from the Group 1 rules (0 = both rules hold).
+        A missing van counts double, so opening a van at a hub with too few is always progress."""
+        v = 0
+        for k in count.values():
+            v = v + 2 * max(0, 2 - k)               # missing vans (36)
+            v = v + max(0, 2 * k - t - 1)           # too many vans (37)
+        return v
 
     def repair_group1(self, routes):
-        """Until both rules hold, apply the cheapest move that reduces the violation: take one
-        customer out of a route and serve it alone, from any hub."""
+        """While a rule is broken: take one customer out of a route and give it its own van,
+        from a hub that needs one more van. Among all such moves, choose the cheapest.
+        Only the changed route and the new van are costed, the other routes do not change."""
+        routes = [list(r) for r in routes]        # copy, so we do not change the caller's list
         while not self.group1_ok(routes):
-            v0, best = self.violation(routes), None
-            for r, (h, seq) in enumerate(routes):
-                for i, c in enumerate(seq if len(seq) > 1 else []):
-                    rest = seq[:i] + seq[i + 1:]
-                    for g in self.I.hubs:
-                        if not self.schedule(g, [c]) or not self.schedule(h, rest):
-                            continue
-                        cand = [list(x) for x in routes]
-                        cand[r][1] = rest
-                        cand.append([g, [c]])
-                        if self.violation(cand) < v0:
-                            cost = self.total_cost(cand)
-                            if best is None or cost < best[0]:
-                                best = (cost, cand)
+            count = self.count_per_hub(routes)
+            v0 = self.violation(count, len(routes))
+
+            # hubs where one more van makes the violation smaller
+            useful = []
+            for g in self.I.hubs:
+                count[g] = count[g] + 1
+                if self.violation(count, len(routes) + 1) < v0:
+                    useful.append(g)
+                count[g] = count[g] - 1
+
+            best = None                           # (extra cost, route index, rest, new hub, customer)
+            for r in range(len(routes)):
+                h, seq = routes[r]
+                if len(seq) < 2:                  # a route must keep at least one customer
+                    continue
+                for i in range(len(seq)):
+                    c = seq[i]
+                    rest = seq[:i] + seq[i + 1:]  # the route without c
+                    if self.schedule(h, rest) is None:
+                        continue
+                    saved = self.route_cost(h, seq) - self.route_cost(h, rest)
+                    for g in useful:
+                        if self.schedule(g, [c]) is not None:
+                            extra = self.route_cost(g, [c]) - saved
+                            if best is None or extra < best[0]:
+                                best = (extra, r, rest, g, c)
             if best is None:
                 raise Infeasible("Group 1 rules cannot be met")
-            routes = best[1]
+            _, r, rest, g, c = best
+            routes[r][1] = rest
+            routes.append([g, [c]])
         return routes
 
-    # 3. trucks
-    def truck_trip(self, order):
-        """One truck trip DP -> hubs in `order` -> DP, or None if it breaks a window or the shift."""
-        I = self.I
-        dep = max(I.open(I.dp), I.open(order[0]) - I.tt(I.dp, order[0]))   # no early waiting
-        stops = self.simulate(I.dp, order, dep)
-        if stops is None or stops[-1][1] - dep > I.dmax_t:
-            return None
-        return {"hubs": list(order), "dep": dep, "visits": stops[1:-1], "ret": stops[-1][1],
-                "cost": I.fixed_t + I.min_t * I.path_min([I.dp] + list(order) + [I.dp])}
+    # ================================================================== 3. trucks
 
-    def plan_trucks(self, vans):
-        """Demand above a full truckload goes first in direct trips; the rest by nearest
-        neighbour. A hub that runs short of stock gets its own trip, and we try again."""
+    def truck_trip(self, order):
+        """One truck route DP -> hubs in `order` -> DP, or None if a time window (6), (10) or
+        the max truck shift (11) fails. A truck visits each hub at most once (3)."""
         I = self.I
-        need = {h: 0 for h in I.hubs}
-        for h, st in vans:
-            need[h] += sum(I.demand(c) for c, _, _ in st[1:-1])
-        full, todo = [], {}
-        for h, d in need.items():
-            while d > I.cap_t:
-                full.append(self.direct_trip(h, I.cap_t))
-                d -= I.cap_t
-            if d:
-                todo[h] = d
-        alone = set()                                     # hubs served by their own trip
-        while True:
-            trips = full + [self.direct_trip(h, todo[h]) for h in alone] + \
-                self.nearest_trucks({h: d for h, d in todo.items() if h not in alone})
-            short = self.short_hubs(trips, vans)
-            if not short:
-                return trips
-            if short <= alone:
-                raise Infeasible(f"not enough stock at {sorted(short)} when the vans leave")
-            alone |= short
+        # leave the DP so that the truck arrives when the first hub opens (no waiting)
+        dep = max(I.open(I.dp), I.open(order[0]) - I.tt(I.dp, order[0]))
+        stops = self.simulate(I.dp, order, dep)
+        if stops is None:
+            return None
+        back = stops[-1][1]
+        if back - dep > I.dmax_t:
+            return None
+        minutes = I.path_min([I.dp] + list(order) + [I.dp])
+        return {"hubs": list(order),
+                "dep": dep,
+                "visits": stops[1:-1],          # (hub, arrival, end of unloading)
+                "ret": back,
+                "cost": I.fixed_t + I.min_t * minutes}
 
     def direct_trip(self, h, load):
+        """A truck that goes only to hub h and unloads `load` packages there."""
         trip = self.truck_trip([h])
         if trip is None:
             raise Infeasible(f"no truck can reach {h} in its time window")
@@ -180,65 +276,158 @@ class Solver:
         return trip
 
     def nearest_trucks(self, todo):
-        """Nearest neighbour for the trucks: from the DP, go to the closest hub (driving time) whose demand
-        still fits in the truck and whose window can still be met; back to the DP when none."""
-        I, todo, trips = self.I, dict(todo), []
-        while todo:
-            order, unload = [], {}
+        """Nearest neighbour for the trucks. todo = {hub: packages still to bring}.
+        From the DP, the truck goes to the closest hub whose packages still fit in the truck (4)
+        and whose window can still be met; when no hub fits, it goes back to the DP."""
+        I = self.I
+        todo = dict(todo)                          # copy
+        trips = []
+        while len(todo) > 0:
+            order = []                             # hubs of this truck, in visiting order
+            unload = {}                            # packages unloaded at each of them (q_ts)
             while True:
-                last = order[-1] if order else I.dp
-                nxt = [(I.tt(last, h), h) for h in todo
-                       if sum(unload.values()) + todo[h] <= I.cap_t and self.truck_trip(order + [h])]
-                if not nxt:
+                if len(order) == 0:
+                    last = I.dp
+                else:
+                    last = order[-1]
+                loaded = sum(unload.values())
+                candidates = []
+                for h in todo:
+                    if loaded + todo[h] <= I.cap_t and self.truck_trip(order + [h]) is not None:
+                        candidates.append((I.tt(last, h), h))
+                if len(candidates) == 0:
                     break
-                h = min(nxt)[1]
+                _, h = min(candidates)
                 order.append(h)
                 unload[h] = todo.pop(h)
-            if not order:
+            if len(order) == 0:
                 raise Infeasible(f"no truck can reach {sorted(todo)} in their time windows")
             trip = self.truck_trip(order)
             trip["unload"] = unload
             trips.append(trip)
         return trips
 
-    def short_hubs(self, trips, vans):
-        """Hubs where a van would leave before the trucks have unloaded enough stock: at each
-        van departure, stock unloaded so far >= goods taken by the vans gone so far."""
-        I, short = self.I, set()
+    def plan_trucks(self, vans):
+        """All truck routes for the given van routes (vans = [(hub, stops), ...]).
+        1. how many packages each hub needs = deliveries of its vans (29), (31)
+        2. demand above a full truckload: full direct trucks first (4)
+        3. the rest by nearest neighbour (nearest_trucks)
+        4. stock check (step 4): a hub that runs short gets its own direct truck, and we
+           plan again."""
+        I = self.I
+        need = {}
         for h in I.hubs:
-            unloaded = [(fin, t["unload"][h]) for t in trips for g, _, fin in t["visits"] if g == h]
-            departures = sorted((st[0][2], sum(I.demand(c) for c, _, _ in st[1:-1]))
-                                for g, st in vans if g == h)
+            need[h] = 0
+        for h, stops in vans:
+            for c, arrival, departure in stops[1:-1]:
+                need[h] = need[h] + I.demand(c)
+
+        full = []                                  # full direct trucks
+        todo = {}                                  # what is left for the nearest neighbour
+        for h in I.hubs:
+            d = need[h]
+            while d > I.cap_t:
+                full.append(self.direct_trip(h, I.cap_t))
+                d = d - I.cap_t
+            if d > 0:
+                todo[h] = d
+
+        alone = []                                 # hubs that get their own truck
+        while True:
+            trips = list(full)
+            for h in alone:
+                trips.append(self.direct_trip(h, todo[h]))
+            others = {}
+            for h in todo:
+                if h not in alone:
+                    others[h] = todo[h]
+            trips = trips + self.nearest_trucks(others)
+
+            short = self.short_hubs(trips, vans)
+            if len(short) == 0:
+                return trips
+            new = [h for h in short if h not in alone]
+            if len(new) == 0:                      # already alone and still short
+                raise Infeasible(f"not enough stock at {sorted(short)} when the vans leave")
+            alone = alone + new
+
+    # ================================================================== 4. stock check
+
+    def short_hubs(self, trips, vans):
+        """Hubs where a van would leave before the trucks have unloaded enough goods (29)-(33).
+        Hub by hub: each time a van leaves, the packages unloaded so far must cover the packages
+        taken by all the vans gone so far (hubs start empty, C1)."""
+        I = self.I
+        short = []
+        for h in I.hubs:
+            # truck unloads at h: (time unloading ends, packages)
+            unloaded = []
+            for trip in trips:
+                for g, arrival, end in trip["visits"]:
+                    if g == h:
+                        unloaded.append((end, trip["unload"][h]))
+            # van departures from h: (departure time, packages taken), earliest first
+            departures = []
+            for g, stops in vans:
+                if g == h:
+                    load = 0
+                    for c, arrival, departure in stops[1:-1]:
+                        load = load + I.demand(c)
+                    departures.append((stops[0][2], load))
+            departures.sort()
+
             taken = 0
             for dep, load in departures:
-                taken += load
-                if taken > sum(q for fin, q in unloaded if fin <= dep):
-                    short.add(h)
+                taken = taken + load
+                available = 0
+                for end, q in unloaded:
+                    if end <= dep:
+                        available = available + q
+                if taken > available:
+                    short.append(h)
                     break
         return short
 
-    # all steps
+    # ================================================================== all steps
+
     def solve(self):
-        routes = self.repair_group1(self.nearest_neighbor())
-        vans = [(h, self.schedule(h, seq)) for h, seq in routes]
-        trips = self.plan_trucks(vans)
+        routes = self.nearest_neighbor()                           # step 1
+        routes = self.repair_group1(routes)                        # step 2
+        vans = []
+        for h, seq in routes:
+            vans.append((h, self.schedule(h, seq)))
+        trips = self.plan_trucks(vans)                             # steps 3 and 4
         return trips, vans
 
 
+# ====================================================================== 5. output
+
 def to_json(inst, trips, vans, team="team1", key="sk-most-2026-titan-g1"):
-    """Official submission format, one vehicle per route (max_available is only indicative).
-    The cost is computed as the validator does with "version": "2": fixed cost per route +
-    driving minutes (duration matrix) x cost per minute."""
-    routes = [(f"Heavy_Truck_{k}", [(inst.dp, t["dep"], t["dep"])] + t["visits"] + [(inst.dp, t["ret"], t["ret"])],
-               inst.fixed_t, inst.min_t) for k, t in enumerate(trips, 1)]
-    routes += [(f"Delivery_Van_{k}", stops, inst.fixed_v, inst.min_v) for k, (_, stops) in enumerate(vans, 1)]
-    out, cost = [], 0
-    for name, stops, fixed, per_min in routes:
-        out.append({"vehicle_id": name,
-                    "stops": [{"node": n, "arrival": a, "departure": d} for n, a, d in stops]})
-        cost += fixed + per_min * inst.path_min([s[0] for s in stops])
+    """The solution in the format of the course, one vehicle per route (max_available is only
+    indicative). The cost is computed as the validator does with "version": "2":
+    fixed cost per route + driving minutes (duration matrix) x cost per minute."""
+    routes = []
+    cost = 0
+    k = 0
+    for t in trips:
+        k = k + 1
+        stops = [(inst.dp, t["dep"], t["dep"])] + t["visits"] + [(inst.dp, t["ret"], t["ret"])]
+        routes.append({"vehicle_id": f"Heavy_Truck_{k}", "stops": stops_json(stops)})
+        cost = cost + inst.fixed_t + inst.min_t * inst.path_min([s[0] for s in stops])
+    k = 0
+    for hub, stops in vans:
+        k = k + 1
+        routes.append({"vehicle_id": f"Delivery_Van_{k}", "stops": stops_json(stops)})
+        cost = cost + inst.fixed_v + inst.min_v * inst.path_min([s[0] for s in stops])
     return {"team_name": team, "api_key": key, "instance_id": inst.name, "version": "2",
-            "claimed_cost_cents": cost, "routes": out}
+            "claimed_cost_cents": cost, "routes": routes}
+
+
+def stops_json(stops):
+    out = []
+    for node, arrival, departure in stops:
+        out.append({"node": node, "arrival": arrival, "departure": departure})
+    return out
 
 
 def solve_file(path, out):
@@ -255,7 +444,8 @@ def solve_file(path, out):
 def main():
     sys.path.insert(0, os.path.join(HERE, "..", "scripts"))
     from evaluate_solution import evaluate_solution
-    path = os.path.join(HERE, "..", "data", "instances", f"instance_{INSTANCE}.json")
+    folder = "cleaned" if INSTANCE.endswith("_clean") else "instances"
+    path = os.path.join(HERE, "..", "data", folder, f"instance_{INSTANCE}.json")
     out = os.path.join(HERE, "..", "solutions", f"{INSTANCE}_greedy.json")
     try:
         r = solve_file(path, out)
@@ -267,7 +457,12 @@ def main():
           f"cost {r['solution']['claimed_cost_cents'] / 100:.2f} EUR -> solutions/{INSTANCE}_greedy.json")
     with open(path, encoding="utf-8") as f:
         res = evaluate_solution(json.load(f), r["solution"])
-    print("Validator:", "OK" if res["isValid"] else "\n  ".join(["NOT VALID"] + res["violations"]))
+    if res["isValid"]:
+        print("Validator: OK")
+    else:
+        print("Validator: NOT VALID")
+        for v in res["violations"]:
+            print("  ", v)
 
 
 if __name__ == "__main__":
