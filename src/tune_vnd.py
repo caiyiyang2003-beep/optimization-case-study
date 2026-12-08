@@ -19,7 +19,6 @@ from multiprocessing import Pool
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from instance_tools import load_instance  # noqa: E402
-from greedy_nn import Solver  # noqa: E402
 from ils import ILS, NEIGHBOURHOODS, VND  # noqa: E402
 
 # the 6 valid instances, then our cleaned versions of 05, 07, 08, 09 (data/cleaned/)

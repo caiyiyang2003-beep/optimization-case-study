@@ -182,3 +182,57 @@ def simple_lower_bound(inst, min_vans_per_hub=0):
     truck_minutes = trucks * shortest_trip
 
     return trucks * inst.fixed_t + vans * inst.fixed_v + van_minutes * inst.min_v + truck_minutes * inst.min_t
+
+
+def distance_lower_bound(inst):
+    """Geometric lower bound on the kilometres driven (Euclidean distance, rounded as the
+    validator does). Returns (van km, truck km).
+      - vans: every customer is entered once, so at least its shortest incoming arc
+      - trucks: at least ceil(total demand / truck capacity) truck routes, and every hub must
+        be visited. With few hubs we try every way to share the hubs between the routes (and
+        every visiting order); with many hubs that is too slow, so we only count k round trips
+        to the closest hub."""
+    import itertools
+
+    van_km = 0
+    for c in inst.customers:
+        shortest = None
+        for i in inst.hubs + inst.customers:
+            if i != c and (shortest is None or inst.dist(i, c) < shortest):
+                shortest = inst.dist(i, c)
+        van_km = van_km + shortest
+
+    total = 0
+    for c in inst.customers:
+        total = total + inst.demand(c)
+    k = max(1, math.ceil(total / inst.cap_t))
+
+    def trip_km(order):
+        path = [inst.dp] + list(order) + [inst.dp]
+        km = 0
+        for i in range(len(path) - 1):
+            km = km + inst.dist(path[i], path[i + 1])
+        return km
+
+    hubs = inst.hubs
+    shortest_trip = min(trip_km([h]) for h in hubs)
+    if len(hubs) > 6:
+        return van_km, k * shortest_trip
+
+    # n_trips routes share the hubs; if k > n_trips, the other k - n_trips routes still drive at
+    # least the shortest round trip each
+    best = None
+    for n_trips in range(min(k, len(hubs)), len(hubs) + 1):
+        # give each hub a trip number 0 .. n_trips-1; every trip must get at least one hub
+        for assign in itertools.product(range(n_trips), repeat=len(hubs)):
+            groups = []
+            for j in range(n_trips):
+                groups.append([hubs[i] for i in range(len(hubs)) if assign[i] == j])
+            if any(len(g) == 0 for g in groups):
+                continue
+            km = max(0, k - n_trips) * shortest_trip
+            for g in groups:
+                km = km + min(trip_km(order) for order in itertools.permutations(g))
+            if best is None or km < best:
+                best = km
+    return van_km, best
