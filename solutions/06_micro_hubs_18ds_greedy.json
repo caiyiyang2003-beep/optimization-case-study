@@ -145,28 +145,28 @@
       "stops": [
         {
           "node": "DS_1",
-          "arrival": 1024,
-          "departure": 1024
+          "arrival": 994,
+          "departure": 994
         },
         {
           "node": "PL_1",
-          "arrival": 1030,
-          "departure": 1045
+          "arrival": 1000,
+          "departure": 1015
         },
         {
           "node": "PL_2",
-          "arrival": 1055,
-          "departure": 1070
+          "arrival": 1025,
+          "departure": 1040
         },
         {
           "node": "PL_18",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_1",
-          "arrival": 1110,
-          "departure": 1110
+          "arrival": 1080,
+          "departure": 1080
         }
       ]
     },
@@ -175,23 +175,23 @@
       "stops": [
         {
           "node": "DS_1",
-          "arrival": 1039,
-          "departure": 1039
+          "arrival": 1009,
+          "departure": 1009
         },
         {
           "node": "PL_3",
-          "arrival": 1045,
-          "departure": 1060
+          "arrival": 1015,
+          "departure": 1030
         },
         {
           "node": "PL_6",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_1",
-          "arrival": 1112,
-          "departure": 1112
+          "arrival": 1082,
+          "departure": 1082
         }
       ]
     },
@@ -200,23 +200,23 @@
       "stops": [
         {
           "node": "DS_10",
-          "arrival": 1049,
-          "departure": 1049
+          "arrival": 1019,
+          "departure": 1019
         },
         {
           "node": "PL_29",
-          "arrival": 1055,
-          "departure": 1070
+          "arrival": 1025,
+          "departure": 1040
         },
         {
           "node": "PL_30",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_10",
-          "arrival": 1101,
-          "departure": 1101
+          "arrival": 1071,
+          "departure": 1071
         }
       ]
     },
@@ -225,23 +225,23 @@
       "stops": [
         {
           "node": "DS_11",
-          "arrival": 1049,
-          "departure": 1049
+          "arrival": 1019,
+          "departure": 1019
         },
         {
           "node": "PL_32",
-          "arrival": 1055,
-          "departure": 1070
+          "arrival": 1025,
+          "departure": 1040
         },
         {
           "node": "PL_33",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_11",
-          "arrival": 1101,
-          "departure": 1101
+          "arrival": 1071,
+          "departure": 1071
         }
       ]
     },
@@ -250,23 +250,23 @@
       "stops": [
         {
           "node": "DS_12",
-          "arrival": 1049,
-          "departure": 1049
+          "arrival": 1019,
+          "departure": 1019
         },
         {
           "node": "PL_34",
-          "arrival": 1055,
-          "departure": 1070
+          "arrival": 1025,
+          "departure": 1040
         },
         {
           "node": "PL_35",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_12",
-          "arrival": 1101,
-          "departure": 1101
+          "arrival": 1071,
+          "departure": 1071
         }
       ]
     },
@@ -275,23 +275,23 @@
       "stops": [
         {
           "node": "DS_12",
-          "arrival": 1049,
-          "departure": 1049
+          "arrival": 1019,
+          "departure": 1019
         },
         {
           "node": "PL_36",
-          "arrival": 1055,
-          "departure": 1070
+          "arrival": 1025,
+          "departure": 1040
         },
         {
           "node": "PL_20",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_12",
-          "arrival": 1110,
-          "departure": 1110
+          "arrival": 1080,
+          "departure": 1080
         }
       ]
     },
@@ -300,23 +300,23 @@
       "stops": [
         {
           "node": "DS_13",
-          "arrival": 1049,
-          "departure": 1049
+          "arrival": 1019,
+          "departure": 1019
         },
         {
           "node": "PL_38",
-          "arrival": 1055,
-          "departure": 1070
+          "arrival": 1025,
+          "departure": 1040
         },
         {
           "node": "PL_39",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_13",
-          "arrival": 1101,
-          "departure": 1101
+          "arrival": 1071,
+          "departure": 1071
         }
       ]
     },
@@ -325,23 +325,23 @@
       "stops": [
         {
           "node": "DS_14",
-          "arrival": 1049,
-          "departure": 1049
+          "arrival": 1019,
+          "departure": 1019
         },
         {
           "node": "PL_41",
-          "arrival": 1055,
-          "departure": 1070
+          "arrival": 1025,
+          "departure": 1040
         },
         {
           "node": "PL_42",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_14",
-          "arrival": 1101,
-          "departure": 1101
+          "arrival": 1071,
+          "departure": 1071
         }
       ]
     },
@@ -350,23 +350,23 @@
       "stops": [
         {
           "node": "DS_15",
-          "arrival": 1049,
-          "departure": 1049
+          "arrival": 1019,
+          "departure": 1019
         },
         {
           "node": "PL_43",
-          "arrival": 1055,
-          "departure": 1070
+          "arrival": 1025,
+          "departure": 1040
         },
         {
           "node": "PL_44",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_15",
-          "arrival": 1101,
-          "departure": 1101
+          "arrival": 1071,
+          "departure": 1071
         }
       ]
     },
@@ -375,23 +375,23 @@
       "stops": [
         {
           "node": "DS_16",
-          "arrival": 1049,
-          "departure": 1049
+          "arrival": 1019,
+          "departure": 1019
         },
         {
           "node": "PL_46",
-          "arrival": 1055,
-          "departure": 1070
+          "arrival": 1025,
+          "departure": 1040
         },
         {
           "node": "PL_47",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_16",
-          "arrival": 1101,
-          "departure": 1101
+          "arrival": 1071,
+          "departure": 1071
         }
       ]
     },
@@ -400,23 +400,23 @@
       "stops": [
         {
           "node": "DS_17",
-          "arrival": 1049,
-          "departure": 1049
+          "arrival": 1019,
+          "departure": 1019
         },
         {
           "node": "PL_50",
-          "arrival": 1055,
-          "departure": 1070
+          "arrival": 1025,
+          "departure": 1040
         },
         {
           "node": "PL_51",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_17",
-          "arrival": 1101,
-          "departure": 1101
+          "arrival": 1071,
+          "departure": 1071
         }
       ]
     },
@@ -425,23 +425,23 @@
       "stops": [
         {
           "node": "DS_18",
-          "arrival": 1049,
-          "departure": 1049
+          "arrival": 1019,
+          "departure": 1019
         },
         {
           "node": "PL_53",
-          "arrival": 1055,
-          "departure": 1070
+          "arrival": 1025,
+          "departure": 1040
         },
         {
           "node": "PL_54",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_18",
-          "arrival": 1101,
-          "departure": 1101
+          "arrival": 1071,
+          "departure": 1071
         }
       ]
     },
@@ -450,18 +450,18 @@
       "stops": [
         {
           "node": "DS_2",
-          "arrival": 1074,
-          "departure": 1074
+          "arrival": 1044,
+          "departure": 1044
         },
         {
           "node": "PL_5",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_2",
-          "arrival": 1101,
-          "departure": 1101
+          "arrival": 1071,
+          "departure": 1071
         }
       ]
     },
@@ -470,28 +470,28 @@
       "stops": [
         {
           "node": "DS_3",
-          "arrival": 1024,
-          "departure": 1024
+          "arrival": 994,
+          "departure": 994
         },
         {
           "node": "PL_7",
-          "arrival": 1030,
-          "departure": 1045
+          "arrival": 1000,
+          "departure": 1015
         },
         {
           "node": "PL_8",
-          "arrival": 1055,
-          "departure": 1070
+          "arrival": 1025,
+          "departure": 1040
         },
         {
           "node": "PL_12",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_3",
-          "arrival": 1110,
-          "departure": 1110
+          "arrival": 1080,
+          "departure": 1080
         }
       ]
     },
@@ -500,18 +500,18 @@
       "stops": [
         {
           "node": "DS_3",
-          "arrival": 1074,
-          "departure": 1074
+          "arrival": 1044,
+          "departure": 1044
         },
         {
           "node": "PL_9",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_3",
-          "arrival": 1101,
-          "departure": 1101
+          "arrival": 1071,
+          "departure": 1071
         }
       ]
     },
@@ -520,23 +520,23 @@
       "stops": [
         {
           "node": "DS_4",
-          "arrival": 1049,
-          "departure": 1049
+          "arrival": 1019,
+          "departure": 1019
         },
         {
           "node": "PL_10",
-          "arrival": 1055,
-          "departure": 1070
+          "arrival": 1025,
+          "departure": 1040
         },
         {
           "node": "PL_11",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_4",
-          "arrival": 1101,
-          "departure": 1101
+          "arrival": 1071,
+          "departure": 1071
         }
       ]
     },
@@ -545,23 +545,23 @@
       "stops": [
         {
           "node": "DS_7",
-          "arrival": 1039,
-          "departure": 1039
+          "arrival": 1009,
+          "departure": 1009
         },
         {
           "node": "PL_21",
-          "arrival": 1045,
-          "departure": 1060
+          "arrival": 1015,
+          "departure": 1030
         },
         {
           "node": "PL_24",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_7",
-          "arrival": 1112,
-          "departure": 1112
+          "arrival": 1082,
+          "departure": 1082
         }
       ]
     },
@@ -570,23 +570,23 @@
       "stops": [
         {
           "node": "DS_9",
-          "arrival": 1049,
-          "departure": 1049
+          "arrival": 1019,
+          "departure": 1019
         },
         {
           "node": "PL_26",
-          "arrival": 1055,
-          "departure": 1070
+          "arrival": 1025,
+          "departure": 1040
         },
         {
           "node": "PL_27",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_9",
-          "arrival": 1101,
-          "departure": 1101
+          "arrival": 1071,
+          "departure": 1071
         }
       ]
     },
@@ -595,18 +595,18 @@
       "stops": [
         {
           "node": "DS_8",
-          "arrival": 1074,
-          "departure": 1074
+          "arrival": 1044,
+          "departure": 1044
         },
         {
           "node": "PL_23",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_8",
-          "arrival": 1101,
-          "departure": 1101
+          "arrival": 1071,
+          "departure": 1071
         }
       ]
     },
@@ -615,18 +615,18 @@
       "stops": [
         {
           "node": "DS_15",
-          "arrival": 1074,
-          "departure": 1074
+          "arrival": 1044,
+          "departure": 1044
         },
         {
           "node": "PL_45",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_15",
-          "arrival": 1101,
-          "departure": 1101
+          "arrival": 1071,
+          "departure": 1071
         }
       ]
     },
@@ -635,18 +635,18 @@
       "stops": [
         {
           "node": "DS_5",
-          "arrival": 1074,
-          "departure": 1074
+          "arrival": 1044,
+          "departure": 1044
         },
         {
           "node": "PL_15",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_5",
-          "arrival": 1101,
-          "departure": 1101
+          "arrival": 1071,
+          "departure": 1071
         }
       ]
     },
@@ -655,18 +655,18 @@
       "stops": [
         {
           "node": "DS_18",
-          "arrival": 1074,
-          "departure": 1074
+          "arrival": 1044,
+          "departure": 1044
         },
         {
           "node": "PL_52",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_18",
-          "arrival": 1101,
-          "departure": 1101
+          "arrival": 1071,
+          "departure": 1071
         }
       ]
     },
@@ -675,18 +675,18 @@
       "stops": [
         {
           "node": "DS_17",
-          "arrival": 1074,
-          "departure": 1074
+          "arrival": 1044,
+          "departure": 1044
         },
         {
           "node": "PL_49",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_17",
-          "arrival": 1101,
-          "departure": 1101
+          "arrival": 1071,
+          "departure": 1071
         }
       ]
     },
@@ -695,18 +695,18 @@
       "stops": [
         {
           "node": "DS_6",
-          "arrival": 1074,
-          "departure": 1074
+          "arrival": 1044,
+          "departure": 1044
         },
         {
           "node": "PL_17",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_6",
-          "arrival": 1101,
-          "departure": 1101
+          "arrival": 1071,
+          "departure": 1071
         }
       ]
     },
@@ -715,18 +715,18 @@
       "stops": [
         {
           "node": "DS_6",
-          "arrival": 1074,
-          "departure": 1074
+          "arrival": 1044,
+          "departure": 1044
         },
         {
           "node": "PL_16",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_6",
-          "arrival": 1101,
-          "departure": 1101
+          "arrival": 1071,
+          "departure": 1071
         }
       ]
     },
@@ -735,18 +735,18 @@
       "stops": [
         {
           "node": "DS_5",
-          "arrival": 1074,
-          "departure": 1074
+          "arrival": 1044,
+          "departure": 1044
         },
         {
           "node": "PL_14",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_5",
-          "arrival": 1101,
-          "departure": 1101
+          "arrival": 1071,
+          "departure": 1071
         }
       ]
     },
@@ -755,18 +755,18 @@
       "stops": [
         {
           "node": "DS_4",
-          "arrival": 1066,
-          "departure": 1066
+          "arrival": 1036,
+          "departure": 1036
         },
         {
           "node": "PL_13",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_4",
-          "arrival": 1109,
-          "departure": 1109
+          "arrival": 1079,
+          "departure": 1079
         }
       ]
     },
@@ -775,18 +775,18 @@
       "stops": [
         {
           "node": "DS_2",
-          "arrival": 1074,
-          "departure": 1074
+          "arrival": 1044,
+          "departure": 1044
         },
         {
           "node": "PL_4",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_2",
-          "arrival": 1101,
-          "departure": 1101
+          "arrival": 1071,
+          "departure": 1071
         }
       ]
     },
@@ -795,18 +795,18 @@
       "stops": [
         {
           "node": "DS_16",
-          "arrival": 1074,
-          "departure": 1074
+          "arrival": 1044,
+          "departure": 1044
         },
         {
           "node": "PL_48",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_16",
-          "arrival": 1101,
-          "departure": 1101
+          "arrival": 1071,
+          "departure": 1071
         }
       ]
     },
@@ -815,18 +815,18 @@
       "stops": [
         {
           "node": "DS_8",
-          "arrival": 1074,
-          "departure": 1074
+          "arrival": 1044,
+          "departure": 1044
         },
         {
           "node": "PL_22",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_8",
-          "arrival": 1101,
-          "departure": 1101
+          "arrival": 1071,
+          "departure": 1071
         }
       ]
     },
@@ -835,18 +835,18 @@
       "stops": [
         {
           "node": "DS_7",
-          "arrival": 1074,
-          "departure": 1074
+          "arrival": 1044,
+          "departure": 1044
         },
         {
           "node": "PL_19",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_7",
-          "arrival": 1101,
-          "departure": 1101
+          "arrival": 1071,
+          "departure": 1071
         }
       ]
     },
@@ -855,18 +855,18 @@
       "stops": [
         {
           "node": "DS_10",
-          "arrival": 1074,
-          "departure": 1074
+          "arrival": 1044,
+          "departure": 1044
         },
         {
           "node": "PL_28",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_10",
-          "arrival": 1101,
-          "departure": 1101
+          "arrival": 1071,
+          "departure": 1071
         }
       ]
     },
@@ -875,18 +875,18 @@
       "stops": [
         {
           "node": "DS_11",
-          "arrival": 1074,
-          "departure": 1074
+          "arrival": 1044,
+          "departure": 1044
         },
         {
           "node": "PL_31",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_11",
-          "arrival": 1101,
-          "departure": 1101
+          "arrival": 1071,
+          "departure": 1071
         }
       ]
     },
@@ -895,18 +895,18 @@
       "stops": [
         {
           "node": "DS_14",
-          "arrival": 1074,
-          "departure": 1074
+          "arrival": 1044,
+          "departure": 1044
         },
         {
           "node": "PL_40",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_14",
-          "arrival": 1101,
-          "departure": 1101
+          "arrival": 1071,
+          "departure": 1071
         }
       ]
     },
@@ -915,18 +915,18 @@
       "stops": [
         {
           "node": "DS_13",
-          "arrival": 1074,
-          "departure": 1074
+          "arrival": 1044,
+          "departure": 1044
         },
         {
           "node": "PL_37",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_13",
-          "arrival": 1101,
-          "departure": 1101
+          "arrival": 1071,
+          "departure": 1071
         }
       ]
     },
@@ -935,18 +935,18 @@
       "stops": [
         {
           "node": "DS_9",
-          "arrival": 1074,
-          "departure": 1074
+          "arrival": 1044,
+          "departure": 1044
         },
         {
           "node": "PL_25",
-          "arrival": 1080,
-          "departure": 1095
+          "arrival": 1050,
+          "departure": 1065
         },
         {
           "node": "DS_9",
-          "arrival": 1101,
-          "departure": 1101
+          "arrival": 1071,
+          "departure": 1071
         }
       ]
     }

@@ -5,8 +5,14 @@
 #   fig3_convergence        ILS search: current and best cost over time, 4 instances
 #   fig4_tuning             VND neighbourhood pairs: mean gap over 5 seeds (stage C of tune_vnd.py)
 #   fig5_routes_metropolis  largest instance: (a) greedy, (b) ILS
+#   fig6_business_value     (a) saving against greedy, best and worst seed; (b) customers on time
+#                           if every van leg takes 20 % longer, before and after robust timing
+#   fig7_price_of_rules     daily cost of the Group 1 hub rules (src/price_of_rules.py)
+#   fig8_design_choices     (a) greedy / local search only / ILS; (b) customers on time against the
+#                           delay, for several safety margins (src/sensitivity.py, parts A and C)
 #
-# Run src/run_all.py, src/run_ils_all.py and src/tune_vnd.py first (their outputs are read here).
+# Run src/run_all.py, src/run_ils_all.py, src/retime.py, src/tune_vnd.py and src/price_of_rules.py
+# first (their outputs are read here).
 #   python3 src/make_figures.py
 
 import csv
@@ -160,6 +166,122 @@ def fig5_routes_metropolis():
                 os.path.join(OUT, "fig5_routes_metropolis"))
 
 
+def fig6_business_value():
+    from business_metrics import plan_indicators, read_json   # imported here: it imports this file
+    summary = ils_summary()
+    labels, best, worst, before, after = [], [], [], [], []
+    for name, label, folder in INSTANCES:
+        p = instance_path(name, folder)
+        k = plan_indicators(load_instance(p), read_json(p), read_json(os.path.join(SOL, f"{name}_ils.json")))
+        with open(os.path.join(SOL, f"{name}_greedy.json"), encoding="utf-8") as f:
+            g = json.load(f)["claimed_cost_cents"] / 100
+        labels.append(label)
+        best.append(100 * (1 - summary[name][1] / g))
+        worst.append(100 * (1 - summary[name][2] / g))
+        before.append(100 * k["on_time_slower_before"])
+        after.append(100 * k["on_time_slower"])
+
+    fig, (a, b) = plt.subplots(1, 2, figsize=(6.8, 4.0), sharey=True)
+    y = list(range(len(labels)))[::-1]
+    h = 0.38
+    a.barh([v + h / 2 for v in y], best, height=h, color="#0072B2", label="best of 5 seeds")
+    a.barh([v - h / 2 for v in y], worst, height=h, color="#56B4E9", label="worst of 5 seeds")
+    a.set_yticks(y)
+    a.set_yticklabels(labels)
+    a.set_xlabel("cost saved against greedy (%)")
+    a.set_title("(a) Saving, also in the worst run")
+    a.legend(frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2)
+    b.barh([v + h / 2 for v in y], before, height=h, color="0.7", label="latest departure")
+    b.barh([v - h / 2 for v in y], after, height=h, color="#009E73", label="robust timing (same cost)")
+    b.set_xlabel("customers on time, van legs +20 % (%)")
+    b.set_title("(b) Reliability under traffic delays")
+    b.set_xlim(0, 105)
+    b.legend(frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=1)
+    for ax in (a, b):
+        ax.grid(True, axis="x", linewidth=0.3, color="0.85")
+        ax.set_axisbelow(True)
+    fig.tight_layout()
+    save(fig, os.path.join(OUT, "fig6_business_value"))
+
+
+def fig7_price_of_rules():
+    path = os.path.join(SOL, "price_of_rules.csv")
+    if not os.path.exists(path):
+        print("skipped fig7: run src/price_of_rules.py first")
+        return
+    summary = ils_summary()
+    labels = {name: label for name, label, _ in INSTANCES}
+    names, price = [], []
+    with open(path, encoding="utf-8") as f:
+        for r in csv.DictReader(f, delimiter=";"):
+            with_rules = summary[r["instance"]][1]
+            names.append(labels[r["instance"]])
+            price.append(with_rules - int(r["best_cents_without_rules"]) / 100)
+    fig, ax = plt.subplots(figsize=(5.6, 3.0))
+    y = list(range(len(names)))[::-1]
+    ax.barh(y, price, color=["#D55E00" if p > 0 else "0.6" for p in price], height=0.6)
+    for k in range(len(names)):
+        ax.text(price[k] + (8 if price[k] >= 0 else -8), y[k], f"{price[k]:.0f} €",
+                va="center", ha="left" if price[k] >= 0 else "right", fontsize=8)
+    ax.axvline(0, color="0.3", linewidth=0.7)
+    ax.set_yticks(y)
+    ax.set_yticklabels(names)
+    ax.set_xlabel("extra cost per day caused by the Group 1 hub rules (€)")
+    low, high = min(price + [0]), max(price + [0])
+    ax.set_xlim(low - 0.25 * (high - low) - 10, high + 0.25 * (high - low) + 10)
+    ax.grid(True, axis="x", linewidth=0.3, color="0.85")
+    ax.set_axisbelow(True)
+    fig.tight_layout()
+    save(fig, os.path.join(OUT, "fig7_price_of_rules"))
+
+
+def fig8_design_choices():
+    from sensitivity import part_c                            # imported here: it imports this file
+    from ils import ILS
+    summary = ils_summary()
+    labels, greedy, ls = [], [], []
+    for name, label, folder in INSTANCES:
+        inst = load_instance(instance_path(name, folder))
+        best = summary[name][1]
+        with open(os.path.join(SOL, f"{name}_greedy.json"), encoding="utf-8") as f:
+            g = json.load(f)["claimed_cost_cents"] / 100
+        local = ILS(inst, time_limit=60, seed=0, max_iterations=0).solve()[0] / 100
+        labels.append(label)
+        greedy.append(100 * (g - best) / best)
+        ls.append(100 * (local - best) / best)
+    _, late, _, n = part_c()
+    margins = sorted({m for m, _ in late})
+    delays = sorted({d for _, d in late})
+
+    fig, (a, b) = plt.subplots(1, 2, figsize=(6.8, 3.7), gridspec_kw={"width_ratios": [1.1, 1]})
+    y = list(range(len(labels)))[::-1]
+    h = 0.38
+    a.barh([v + h / 2 for v in y], greedy, height=h, color="0.7", label="greedy")
+    a.barh([v - h / 2 for v in y], ls, height=h, color="#E69F00", label="greedy + local search")
+    a.set_yticks(y)
+    a.set_yticklabels(labels)
+    a.set_xlabel("cost above the best ILS plan (%)")
+    a.set_title("(a) Is a local search enough?")
+    a.legend(frameon=False, fontsize=8, loc="lower right")
+    a.grid(True, axis="x", linewidth=0.3, color="0.85")
+    a.set_axisbelow(True)
+    styles = {0: ("0.5", "--"), 15: ("#56B4E9", "-"), 30: ("#009E73", "-"), 45: ("#0072B2", "-"), 60: ("#000000", ":")}
+    for m in margins:
+        colour, ls_ = styles.get(m, ("0.3", "-"))
+        b.plot([round(100 * (d - 1)) for d in delays], [100 * (n - late[(m, d)]) / n for d in delays],
+               color=colour, linestyle=ls_, marker="o", markersize=3.5, linewidth=1.3 if m == 30 else 1.0,
+               label=f"{m} min" + (" (solver)" if m == 0 else ""))
+    b.set_xlabel("extra time on every van leg (%)")
+    b.set_ylabel("customers on time (%)")
+    b.set_title("(b) Safety margin against delays")
+    b.set_xticks([round(100 * (d - 1)) for d in delays])
+    b.legend(title="margin target", frameon=False, fontsize=8, title_fontsize=8, loc="center right")
+    b.grid(True, linewidth=0.3, color="0.85")
+    b.set_axisbelow(True)
+    fig.tight_layout()
+    save(fig, os.path.join(OUT, "fig8_design_choices"))
+
+
 def main():
     use_report_style()
     fig1_routes_medium()
@@ -167,6 +289,9 @@ def main():
     fig3_convergence()
     fig4_tuning()
     fig5_routes_metropolis()
+    fig6_business_value()
+    fig7_price_of_rules()
+    fig8_design_choices()
     for f in sorted(os.listdir(OUT)):
         print("written", os.path.join("report", "figures", f))
 

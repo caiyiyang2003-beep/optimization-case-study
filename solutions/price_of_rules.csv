@@ -1,0 +1,10 @@
+instance;best_cents_without_rules;mean_cents_without_rules;trucks;vans
+02_small_easy_8pl;78460;78460;1;2
+03_medium_35pl;250280;259770;2;10
+04_district_50pl;333340;333340;3;18
+05_suburban_52pl_clean;414480;414864;4;21
+06_micro_hubs_18ds;366530;370524;3;18
+07_regional_58pl_clean;582000;585872;5;28
+08_legacy_crm_60pl_clean;453340;455836;4;20
+09_urban_64pl_clean;500100;503020;5;24
+10_metropolis_75pl;709820;712828;6;34
