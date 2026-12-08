@@ -1,0 +1,175 @@
+# Figures of the report, written to report/figures/ (PNG 300 dpi + PDF).
+#
+#   fig1_routes_medium      medium instance: (a) legacy, (b) greedy, (c) ILS
+#   fig2_cost_vs_bound      every instance: cost / lower bound, greedy and ILS (range over the seeds)
+#   fig3_convergence        ILS search: current and best cost over time, 4 instances
+#   fig4_tuning             VND neighbourhood pairs: mean gap over 5 seeds (stage C of tune_vnd.py)
+#   fig5_routes_metropolis  largest instance: (a) greedy, (b) ILS
+#
+# Run src/run_all.py, src/run_ils_all.py and src/tune_vnd.py first (their outputs are read here).
+#   python3 src/make_figures.py
+
+import csv
+import json
+import os
+import sys
+
+import matplotlib.pyplot as plt
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from instance_tools import load_instance, simple_lower_bound  # noqa: E402
+from plot_solution import ROOT, plot_panels, save, use_report_style  # noqa: E402
+
+OUT = os.path.join(ROOT, "report", "figures")
+SOL = os.path.join(ROOT, "solutions")
+
+# instance name, short label, folder of the instance file
+INSTANCES = [("01_toy_2pl", "01 toy", "instances"), ("02_small_easy_8pl", "02 small", "instances"),
+             ("03_medium_35pl", "03 medium", "instances"), ("04_district_50pl", "04 district", "instances"),
+             ("05_suburban_52pl_clean", "05 suburban*", "cleaned"), ("06_micro_hubs_18ds", "06 micro-hubs", "instances"),
+             ("07_regional_58pl_clean", "07 regional*", "cleaned"), ("08_legacy_crm_60pl_clean", "08 legacy CRM*", "cleaned"),
+             ("09_urban_64pl_clean", "09 urban*", "cleaned"), ("10_metropolis_75pl", "10 metropolis", "instances")]
+
+
+def instance_path(name, folder):
+    return os.path.join(ROOT, "data", folder, f"instance_{name}.json")
+
+
+def ils_summary():
+    """{instance: (mean, best, worst)} in EUR, from solutions/ils_summary.md."""
+    out = {}
+    with open(os.path.join(SOL, "ils_summary.md"), encoding="utf-8") as f:
+        for line in f:
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if len(cells) > 5 and cells[0][:2].isdigit():
+                out[cells[0]] = (float(cells[2]), float(cells[3]), float(cells[4]))
+    return out
+
+
+def fig1_routes_medium():
+    inst = instance_path("03_medium_35pl", "instances")
+    plot_panels(inst, [("Legacy, 27 violations, 2 541.20 € (V2)",
+                        os.path.join(ROOT, "data", "medium_35pl", "solution_legacy_medium_35pl.json")),
+                       ("Greedy", os.path.join(SOL, "03_medium_35pl_greedy.json")),
+                       ("ILS", os.path.join(SOL, "03_medium_35pl_ils.json"))],
+                os.path.join(OUT, "fig1_routes_medium"))
+
+
+def fig2_cost_vs_bound():
+    summary = ils_summary()
+    labels, greedy, best, worst, mean = [], [], [], [], []
+    for name, label, folder in INSTANCES:
+        inst = load_instance(instance_path(name, folder))
+        lb = simple_lower_bound(inst, 2 if len(inst.hubs) > 1 else 0) / 100
+        with open(os.path.join(SOL, f"{name}_greedy.json"), encoding="utf-8") as f:
+            g = json.load(f)["claimed_cost_cents"] / 100
+        m, b, w = summary[name]
+        labels.append(label)
+        greedy.append(g / lb)
+        mean.append(m / lb)
+        best.append(b / lb)
+        worst.append(w / lb)
+
+    fig, ax = plt.subplots(figsize=(6.3, 3.9))
+    y = list(range(len(labels)))[::-1]
+    for k in range(len(labels)):
+        ax.plot([best[k], worst[k]], [y[k], y[k]], color="#0072B2", linewidth=2.2, alpha=0.35, solid_capstyle="round")
+    ax.scatter(greedy, y, marker="o", facecolors="white", edgecolors="black", s=28, label="greedy (nearest neighbour)", zorder=3)
+    ax.scatter(best, y, marker="D", color="#0072B2", s=22, label="ILS, best of 5 seeds", zorder=3)
+    ax.scatter(mean, y, marker="|", color="#0072B2", s=60, label="ILS, mean of 5 seeds (bar: best to worst)", zorder=3)
+    ax.axvline(1.0, color="0.3", linewidth=0.8, linestyle="--", label="lower bound (cost = bound)")
+    ax.set_yticks(y)
+    ax.set_yticklabels(labels)
+    ax.set_ylim(-0.8, len(labels) - 0.4)
+    ax.set_xlabel("cost / lower bound")
+    ax.set_xlim(0.98, max(greedy) + 0.08)
+    ax.grid(True, axis="x", linewidth=0.3, color="0.85")
+    ax.set_axisbelow(True)
+    ax.legend(loc="lower right", frameon=False, fontsize=8)
+    fig.tight_layout()
+    save(fig, os.path.join(OUT, "fig2_cost_vs_bound"))
+
+
+def read_progress(name):
+    """(elapsed seconds, current cost, best cost) of the saved ILS run, from its search log."""
+    t, cur, best = [], [], []
+    with open(os.path.join(SOL, f"{name}_ils_progress.csv"), encoding="utf-8") as f:
+        for row in csv.DictReader(f, delimiter=";"):
+            t.append(float(row["elapsed"]))
+            cur.append(float(row["current"]) / 100)
+            best.append(float(row["best"]) / 100)
+    return t, cur, best
+
+
+def fig3_convergence():
+    chosen = [("03_medium_35pl", "(a) 03 medium"), ("04_district_50pl", "(b) 04 district"),
+              ("06_micro_hubs_18ds", "(c) 06 micro-hubs"), ("10_metropolis_75pl", "(d) 10 metropolis")]
+    fig, axes = plt.subplots(2, 2, figsize=(6.6, 4.8))
+    for k in range(len(chosen)):
+        name, title = chosen[k]
+        ax = axes[k // 2][k % 2]
+        t, cur, best = read_progress(name)
+        ax.plot(t, cur, color="0.65", linewidth=0.5, label="current solution")
+        ax.step(t, best, where="post", color="#0072B2", linewidth=1.3, label="best solution")
+        ax.set_title(title)
+        ax.set_xlabel("time (s)")
+        ax.set_ylabel("cost (€)")
+        ax.grid(True, linewidth=0.3, color="0.85")
+        ax.set_axisbelow(True)
+        low, high = min(best), max(best)
+        ax.set_ylim(low - 0.02 * low, high + 0.06 * high)
+    axes[0][0].legend(frameon=False, fontsize=8, loc="upper right")
+    fig.tight_layout()
+    save(fig, os.path.join(OUT, "fig3_convergence"))
+
+
+def fig4_tuning():
+    """Stage C of solutions/vnd_comparison.md: mean gap to the best mean, per neighbourhood pair."""
+    pairs, gaps = [], []
+    inside = False
+    with open(os.path.join(SOL, "vnd_comparison.md"), encoding="utf-8") as f:
+        for line in f:
+            if line.startswith("### Stage C"):
+                inside = True
+            elif inside and line.startswith("|") and "%" in line:
+                cells = [c.strip() for c in line.strip().strip("|").split("|")]
+                pairs.append(cells[0].replace("two_opt_star", "2-opt*").replace("two_opt", "2-opt")
+                             .replace("or_opt", "Or-opt").replace("relocate", "relocate").replace(" + ", " + "))
+                gaps.append(float(cells[-1].rstrip("%")))
+    fig, ax = plt.subplots(figsize=(5.6, 2.9))
+    y = list(range(len(pairs)))[::-1]
+    colours = ["#0072B2" if k == 0 else "0.6" for k in range(len(pairs))]
+    ax.barh(y, gaps, color=colours, height=0.6)
+    for k in range(len(pairs)):
+        ax.text(gaps[k] + 0.04, y[k], f"{gaps[k]:.2f} %", va="center", fontsize=8)
+    ax.set_yticks(y)
+    ax.set_yticklabels(pairs)
+    ax.set_xlabel("mean gap to the best mean cost (%), 5 seeds × 60 s, 6 instances")
+    ax.set_xlim(0, max(gaps) * 1.18)
+    ax.grid(True, axis="x", linewidth=0.3, color="0.85")
+    ax.set_axisbelow(True)
+    fig.tight_layout()
+    save(fig, os.path.join(OUT, "fig4_tuning"))
+
+
+def fig5_routes_metropolis():
+    inst = instance_path("10_metropolis_75pl", "instances")
+    plot_panels(inst, [("Greedy", os.path.join(SOL, "10_metropolis_75pl_greedy.json")),
+                       ("ILS", os.path.join(SOL, "10_metropolis_75pl_ils.json"))],
+                os.path.join(OUT, "fig5_routes_metropolis"))
+
+
+def main():
+    use_report_style()
+    fig1_routes_medium()
+    fig2_cost_vs_bound()
+    fig3_convergence()
+    fig4_tuning()
+    fig5_routes_metropolis()
+    for f in sorted(os.listdir(OUT)):
+        print("written", os.path.join("report", "figures", f))
+
+
+if __name__ == "__main__":
+    main()
