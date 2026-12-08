@@ -8,7 +8,6 @@ Written by src/business_metrics.py. Cost method V2. Instances marked * are our c
 |---|---|---|---|
 | Violations (validator, + truck overload for legacy) | 27 | 0 | 0 |
 | Customers served on time | 80 % | 100 % | 100 % |
-| Customers with >= 30 min margin | 74 % | 91 % | 97 % |
 | Vans leaving before their goods arrive | 13 | 0 | 0 |
 | Van shifts over 8 h | 4 | 0 | 0 |
 | Truck load / capacity | 178 % | 59 % | 89 % |
@@ -36,38 +35,3 @@ Greedy and ILS daily cost; ILS best and worst of 5 seeds (60 s each). Saved = 1 
 | 10 metropolis | 75 | 0 | 8 073.50 | 7 094.60 | 7 185.60 | 12 % | 11 % | 94.59 | 6 / 34 | 64 % | 92 % | 97 % |
 
 All 10 instances together (458 customers): greedy 42 794.80 EUR per day, ILS 39 221.80 EUR (best seed), 39 907.70 EUR (worst seed): 8 % and 7 % saved.
-
-## 3. Reliability: robust timing (src/retime.py)
-
-Before = every van leaves as late as possible (the solver's schedule). After = departures moved up to 30 min earlier by retime.py; same routes, same cost. Stress test: every van leg takes 20 % longer and vans leave at the planned time (truck delays are not simulated). Extra waiting = driver hours added by the earlier departures (not charged in the cost model).
-
-| Instance | >= 30 min margin, before | >= 30 min margin, after | On time at +20 %, before | On time at +20 %, after | Min margin after (min) | Extra waiting (h) |
-|---|---|---|---|---|---|---|
-| 01 toy | 0 % | 100 % | 50 % | 100 % | 30 | 0.0 |
-| 02 small | 50 % | 100 % | 100 % | 100 % | 50 | 0.0 |
-| 03 medium | 66 % | 97 % | 71 % | 100 % | 11 | 4.5 |
-| 04 district | 56 % | 100 % | 64 % | 100 % | 30 | 0.9 |
-| 05 suburban* | 48 % | 96 % | 60 % | 100 % | 6 | 0.6 |
-| 06 micro-hubs | 9 % | 100 % | 33 % | 100 % | 30 | 0.0 |
-| 07 regional* | 19 % | 97 % | 52 % | 100 % | 4 | 0.5 |
-| 08 legacy CRM* | 47 % | 98 % | 67 % | 100 % | 14 | 0.3 |
-| 09 urban* | 59 % | 97 % | 62 % | 100 % | 25 | 1.7 |
-| 10 metropolis | 49 % | 100 % | 53 % | 100 % | 30 | 5.3 |
-
-All instances: customers late at +20 % travel time: 193 of 458 before, 0 after; 13.8 driver hours of waiting added in total.
-
-## 4. What the Group 1 hub rules cost per day
-
-Same ILS (5 seeds x 60 s, best run) with and without the two Group 1 rules (>= 2 van routes per hub, <= ceil(t/2) per hub). Plans without the rules are not valid submissions; they only measure the price of the agreement. A negative price means the search did better with the rules (the 60 s search is not exact).
-
-| Instance | With rules (EUR) | Without rules (EUR) | Price per day (EUR) | Price (%) | Trucks / vans without rules |
-|---|---|---|---|---|---|
-| 02 small | 959.40 | 784.60 | 174.80 | 18 % | 1 / 2 |
-| 03 medium | 2 502.80 | 2 502.80 | 0.00 | 0 % | 2 / 10 |
-| 04 district | 3 333.40 | 3 333.40 | 0.00 | 0 % | 3 / 18 |
-| 05 suburban* | 4 214.40 | 4 144.80 | 69.60 | 2 % | 4 / 21 |
-| 06 micro-hubs | 5 257.40 | 3 665.30 | 1 592.10 | 30 % | 3 / 18 |
-| 07 regional* | 5 820.00 | 5 820.00 | 0.00 | 0 % | 5 / 28 |
-| 08 legacy CRM* | 4 544.80 | 4 533.40 | 11.40 | 0 % | 4 / 20 |
-| 09 urban* | 5 001.00 | 5 001.00 | 0.00 | 0 % | 5 / 24 |
-| 10 metropolis | 7 094.60 | 7 098.20 | -3.60 | -0 % | 6 / 34 |

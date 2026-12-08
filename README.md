@@ -3,7 +3,7 @@
 Notes for the group. This file is not part of what we hand in.
 
 - Lab: https://albanderrien.fr/cours/most/lab/ – Group 1 rules: https://albanderrien.fr/cours/most/groupes/groupe-1/
-- **The paper we hand in: [report/paper/paper.pdf](report/paper/paper.pdf)** (source `report/paper/paper.md`).
+- **The report we hand in: [report/paper/paper.pdf](report/paper/paper.pdf)** (source `report/paper/paper.md`).
 - The long report is our Google Doc: Summary, 1 Legacy audit, 2 Operational constraints, 3 Mathematical
   model, 4 Instances and data cleaning, 5 Algorithms and results, Appendix A Questions to the instructor. [math_model.md](math_model.md) is a
   local copy of the model; if they disagree, the Doc wins.
@@ -21,20 +21,13 @@ python3 src/run_all.py
 # 2. ILS on all 10 instances, 5 seeds x 60 s -> solutions/*_ils.json, solutions/ils_summary.md (about 7 min)
 python3 src/run_ils_all.py
 
-# 3. robust timing: van departures up to 30 min earlier, same routes and cost (rewrites the solutions)
-python3 src/retime.py
-
-# 4. Group 1 what-if (rules switched off, about 7 min) and business indicators -> solutions/business_metrics.md
-python3 src/price_of_rules.py
+# 3. business indicators (legacy vs ours, cost on every instance) -> solutions/business_metrics.md
 python3 src/business_metrics.py
 
-# sensitivity tests behind the design choices (Section 4 of the paper) -> solutions/sensitivity.md
-python3 src/sensitivity.py --ils-params
-
-# 5. route maps -> solutions/plots/ (one per solution, plus greedy vs ILS side by side)
+# 4. route maps -> solutions/plots/ (one per solution, plus greedy vs ILS side by side)
 python3 src/plot_solution.py
 
-# 6. figures (PNG + PDF) -> report/figures/, then the paper -> report/paper/paper.pdf and paper.docx
+# 5. figures (PNG + PDF) -> report/figures/, then the report -> report/paper/paper.pdf and paper.docx
 python3 src/make_figures.py
 sh report/paper/build.sh
 
@@ -68,12 +61,9 @@ validator falls back to version 1 (Euclidean km × €/km). Our solutions includ
 | `src/run_ils_all.py` | ILS on every instance with several seeds → `solutions/ils_summary.md` |
 | `src/tune_vnd.py` | Experiment that chose the ILS neighbourhoods → `solutions/vnd_comparison.md` |
 | `src/plot_solution.py` | Route maps → `solutions/plots/` (PNG + PDF, same style as the report) |
-| `src/retime.py` | Robust timing: van departures moved up to 30 min earlier, same routes and cost |
 | `src/business_metrics.py` | Indicators for the company (on time, cost per delivery, worst-seed saving, delay test) → `solutions/business_metrics.md` |
-| `src/sensitivity.py` | Tests of the design choices: local search vs ILS, time limit, ILS parameters, safety margin → `solutions/sensitivity.md` |
-| `src/price_of_rules.py` | What-if: ILS without the Group 1 rules → `solutions/price_of_rules.csv` |
-| `src/make_figures.py` | The figures of the paper and the report → `report/figures/` |
-| `report/paper/` | The paper: `paper.md` (source), `build.sh`, `paper.pdf`, `paper.docx` |
+| `src/make_figures.py` | The figures of the reports → `report/figures/` |
+| `report/paper/` | The final report: `paper.md` (source), `build.sh`, `paper.pdf`, `paper.docx` |
 | `src/audit_legacy.py` | Evidence for the root-cause analysis of the legacy solution |
 | `src/clean_instances.py` | Cleaned copies of the broken instances 05, 07, 08, 09 → `data/cleaned/` |
 | `scripts/` | From the course: `evaluate_solution.py` (validator, do not modify), `load_data.py`, `plot_instance.py`. `validator_server.py` actually contains the HTML of the course page and cannot be run |

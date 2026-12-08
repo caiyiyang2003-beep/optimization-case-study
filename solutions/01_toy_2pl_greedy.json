@@ -30,23 +30,23 @@
       "stops": [
         {
           "node": "DS_1",
-          "arrival": 549,
-          "departure": 549
+          "arrival": 579,
+          "departure": 579
         },
         {
           "node": "PL_1",
-          "arrival": 570,
-          "departure": 585
+          "arrival": 600,
+          "departure": 615
         },
         {
           "node": "PL_2",
-          "arrival": 615,
-          "departure": 630
+          "arrival": 645,
+          "departure": 660
         },
         {
           "node": "DS_1",
-          "arrival": 651,
-          "departure": 651
+          "arrival": 681,
+          "departure": 681
         }
       ]
     }
